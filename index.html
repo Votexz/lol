@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy New Year</title>
+  <style>
+    @font-face {
+      font-family: "Marck Script";
+      src: url("fonts/marck-script/MarckScript-Regular.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    body {
+      --stripe-white: #fff;
+      --stripe-pink: #ffe6ee;
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background-color: var(--stripe-pink);
+      background-image: repeating-linear-gradient(135deg, var(--stripe-white) 0 25%, var(--stripe-pink) 25% 50%);
+      background-size: 80px 80px;
+      color: #572b3d;
+      font-family: Arial, sans-serif;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      body {
+        animation: stripes 4s linear infinite;
+      }
+
+      .heart-track {
+        animation: heart-drift 24s linear infinite;
+      }
+
+      .heart-sheet {
+        animation: heart-frames 1s steps(1, end) var(--heart-delay, 0s) infinite;
+      }
+
+      .hero, .sprite-button, .paper-sheet, .bottom-photo {
+        filter: url(#screen-warp);
+      }
+    }
+
+    @keyframes stripes {
+      from { background-position: 0 0; }
+      to { background-position: 80px 0; }
+    }
+
+    .stripe-hearts {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .heart-track {
+      width: calc(100% + 480px);
+    }
+
+    /* The hearts travel six stripe widths at the same speed as the background. */
+    @keyframes heart-drift {
+      to { transform: translateX(480px); }
+    }
+
+    @keyframes heart-frames {
+      50%, 100% { transform: translateX(-64px); }
+    }
+
+    main {
+      --scene-width: min(calc(100vw - 1rem), calc(150svh - 1.5rem));
+      --cloud-size: calc(var(--scene-width) * .23);
+      --cloud-edge: calc(var(--cloud-size) / 2 + .25rem);
+      --cloud-side: calc(var(--cloud-size) * .44 + .35rem);
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      overflow: clip;
+    }
+
+    /* Стили для вашего нового фото ниже текста */
+    .bottom-photo-section {
+      display: flex;
+      justify-content: center;
+      padding: 180px 1rem 60px; /* 180px — отступ сверху (опускает фото сильно ниже) */
+    }
+
+    .bottom-photo {
+      width: 750px; /* Крупный размер на ПК */
+      max-width: 85vw; /* Адаптация под экраны телефонов */
+      height: auto;
+      transform: rotate(-4deg); /* Лёгкий наклон */
+      box-shadow: 0 16px 36px rgba(87, 43, 61, 0.25);
+    }
+
+    .page-end {
+      box-sizing: border-box;
+      min-height: 45svh;
+      display: grid;
+      place-items: end start;
+      padding: 1rem 1rem .5rem;
+    }
+
+    .sprite-button {
+      --frame-size: clamp(5.5rem, 16svh, 8.5rem);
+      width: calc(var(--frame-size) * .67);
+      height: var(--frame-size);
+      padding: 0;
+      border: 0;
+      background: url("animated/button.png") 0 0 / calc(var(--frame-size) * 2) var(--frame-size) no-repeat;
+      cursor: pointer;
+    }
+
+    .sprite-button:active,
+    .sprite-button.is-pressed {
+      background-position-x: calc(var(--frame-size) * -1);
+    }
+
+    .sprite-button:focus-visible {
+      outline: 2px dashed #913660;
+      outline-offset: 4px;
+    }
+
+    .text-window {
+      box-sizing: border-box;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      background: transparent;
+      color: inherit;
+    }
+
+    .text-window[open] {
+      display: grid;
+      place-items: center;
+    }
+
+    .paper-sheet {
+      position: relative;
+      width: min(calc(100vw - 1rem), calc(100svh - 1rem), 58rem);
+      aspect-ratio: 1;
+      background: url("animated/paper.png") center / 100% 100% no-repeat;
+      color: #000;
+      font-family: "Marck Script", "Segoe Script", cursive;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .text-window[open] .paper-sheet {
+        animation: text-window-enter 260ms ease-out both;
+      }
+    }
+
+    @keyframes text-window-enter {
+      from { opacity: 0; transform: scale(.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .text-window::backdrop {
+      background: #ffe6eeb3;
+    }
+
+    .text-window-header {
+      position: absolute;
+      inset: 11% 22% auto 25%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .text-window-header h2 {
+      margin: 0;
+      font-size: clamp(1.05rem, 3.2vw, 1.8rem);
+      font-weight: 400;
+    }
+
+    .text-window-close {
+      position: absolute;
+      z-index: 1;
+      top: max(.5rem, env(safe-area-inset-top));
+      right: max(.5rem, env(safe-area-inset-right));
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: 2rem Arial, sans-serif;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .text-window-close:hover,
+    .text-window-close:focus-visible {
+      opacity: .65;
+    }
+
+    .text-window-close:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .text-window-body {
+      position: absolute;
+      inset: 22% 25% 24%;
+      padding: .15rem .4rem .4rem .15rem;
+      overflow: clip;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: clamp(1.125rem, 2.8vw, 1.6rem);
+      line-height: 1.4;
+      tab-size: 0;
+    }
+
+    .text-window-body:focus-visible {
+      outline: 2px solid var(--stripe-pink);
+      outline-offset: -3px;
+    }
+
+    .hero {
+      position: relative;
+      box-sizing: border-box;
+      min-height: 100svh;
+      padding-block: max(.5rem, calc(50svh - var(--scene-width) / 3));
+      display: grid;
+      align-items: start;
+    }
+
+    .collage {
+      position: relative;
+      width: calc(var(--scene-width) * .583333);
+      aspect-ratio: 8 / 7;
+      margin-inline: auto;
+    }
+
+    h1 {
+      --depth: .6;
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      margin: 0;
+      font-size: calc(var(--scene-width) * .057);
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .collage img {
+      position: absolute;
+      z-index: 1;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+    }
+
+    .cloud {
+      --depth: .4;
+      --side-offset: calc(var(--cloud-side) + var(--cloud-size) * var(--inset));
+      position: absolute;
+      left: var(--side-offset);
+      top: clamp(var(--cloud-edge), var(--y), calc(100% - var(--cloud-edge)));
+      width: var(--cloud-size);
+      aspect-ratio: 1;
+      pointer-events: none;
+    }
+
+    .cloud::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("animated/clouds_text.png") 0 0 / 200% 100% no-repeat;
+      transform: rotate(var(--angle)) scaleX(var(--flip, 1));
+    }
+
+    .cloud--right {
+      --flip: -1;
+      left: calc(100% - var(--side-offset));
+    }
+
+    .cloud-text {
+      position: absolute;
+      inset: 25% 22% 30%;
+      display: grid;
+      place-items: center;
+      rotate: var(--angle);
+      font-family: "Comic Sans MS", cursive;
+      font-size: clamp(.65rem, calc(var(--cloud-size) * .085), 1.5rem);
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .cloud-text > span {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    h1, .collage img, .cloud {
+      transform: translate(-50%, -50%) translate(
+        calc(var(--pointer-x, 0px) * var(--depth)),
+        calc(var(--pointer-y, 0px) * var(--depth))
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      h1, .collage img, .cloud {
+        transition: transform 220ms ease-out;
+      }
+
+      .cloud::before {
+        animation: cloud-frames 1.6s steps(1, end) var(--delay, 0s) infinite;
+      }
+    }
+
+    @keyframes cloud-frames {
+      50%, 100% { background-position-x: 100%; }
+    }
+
+    @media (max-width: 44rem) and (max-aspect-ratio: 1/1) {
+      main {
+        --cloud-size: calc(min(clamp(10.5rem, 44vw, 18rem), calc(48vw - .5rem)) * .64);
+      }
+
+      .hero {
+        padding-block: calc(var(--cloud-size) * .85);
+        align-items: center;
+      }
+
+      .collage {
+        width: min(calc(100% - 1rem), 42rem, 94vh);
+      }
+
+      h1 {
+        font-size: min(9.5vw, 9vh, 4.25rem);
+      }
+
+      .hero .cloud {
+        top: clamp(var(--cloud-edge), var(--narrow-y), calc(100% - var(--cloud-edge)));
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute;">
+    <defs>
+      <filter id="screen-warp" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".007 .012" numOctaves="1" seed="2" result="warp">
+          <animate attributeName="seed" values="2;11;19;5" calcMode="discrete" dur="2s" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+  <svg class="stripe-hearts" aria-hidden="true">
+    <defs>
+      <!-- Offset the white row by half a heart spacing and alternate both rows' frames. -->
+      <pattern id="stripe-heart-pattern" width="169.705627" height="56.568542" patternUnits="userSpaceOnUse"
+               patternTransform="translate(15 -15) rotate(-45)">
+        <g transform="translate(21.213203 14.142136) scale(-1 1)">
+          <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64">
+            <image class="heart-sheet" href="animated/hearts_pink.png" width="128" height="64" style="--heart-delay: -.5s;" />
+          </svg>
+        </g>
+        <g transform="translate(106.066017 14.142136) scale(-1 1)">
+          <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64">
+            <image class="heart-sheet" href="animated/hearts_pink.png" width="128" height="64" />
+          </svg>
+        </g>
+        <g transform="translate(63.639610 42.426407) scale(-1 1)">
+          <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64">
+            <image class="heart-sheet" href="animated/hearts_white.png" width="128" height="64" />
+          </svg>
+        </g>
+        <g transform="translate(148.492424 42.426407) scale(-1 1)">
+          <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64">
+            <image class="heart-sheet" href="animated/hearts_white.png" width="128" height="64" style="--heart-delay: -.5s;" />
+          </svg>
+        </g>
+      </pattern>
+    </defs>
+    <rect class="heart-track" x="-480" height="100%" fill="url(#stripe-heart-pattern)" />
+  </svg>
+  <main>
+    <div class="hero">
+      <div class="cloud" style="--y: 18%; --narrow-y: 3.5rem; --inset: .26; --angle: -16deg;"><span class="cloud-text"><span></span></span></div>
+      <div class="cloud" style="--y: 64%; --narrow-y: calc(100% - 5.75rem); --inset: .55; --angle: 12deg; --delay: -.8s;"><span class="cloud-text"><span></span></span></div>
+      <div class="cloud cloud--right" style="--y: 38%; --narrow-y: 6.75rem; --inset: .42; --angle: 17deg; --delay: -.8s;"><span class="cloud-text"><span></span></span></div>
+      <div class="cloud cloud--right" style="--y: 83%; --narrow-y: calc(100% - 3.5rem); --inset: .19; --angle: -8deg;"><span class="cloud-text"><span></span></span></div>
+      <div class="collage">
+        <h1>HAPPY<br>NEW<br>YEAR</h1>
+        <img src="nekoparastickers/hd/1.png" alt="" style="--x: 23%; --y: 64%; --size: 35%; --depth: .9;">
+        <img src="nekoparastickers/hd/38.png" alt="" style="--x: 74%; --y: 49%; --size: 31%; --depth: .75;">
+        <img src="nekoparastickers/hd/3.png" alt="" style="--x: 76%; --y: 80%; --size: 37%; --depth: 1;">
+        <img src="nekoparastickers/hd/5.png" alt="" style="--x: 56%; --y: 22%; --size: 31%; --depth: .65;">
+        <img src="nekoparastickers/hd/6.png" alt="" style="--x: 32%; --y: 22%; --size: 27%; --depth: .5;">
+      </div>
+    </div>
+
+    <!-- Добавленное фото ниже текста -->
+    <div class="bottom-photo-section">
+      <img class="bottom-photo" src="animated/photo.png" alt="Фото">
+    </div>
+
+    <div class="page-end">
+      <button id="open-message" class="sprite-button" type="button" aria-label="Открыть текст"
+              aria-haspopup="dialog" aria-controls="message-window" title="Открыть текст"></button>
+    </div>
+  </main>
+  <dialog id="message-window" class="text-window" aria-labelledby="message-title">
+    <div class="paper-sheet">
+      <header class="text-window-header">
+        <h2 id="message-title">Счастливый конец</h2>
+      </header>
+      <div id="message-text" class="text-window-body" tabindex="0">Держа ручку в руке, нахожу силу в себе.
+Моя единственная любовь мужество даровала мне.
+Мы разрушим до конца этот разрушающийся мир вместе с ней.
+И напишем общий роман, в котором будем жить как во сне.
+
+Одним движением пера потерянная находит - идти ей куда.
+В мире выборов без конца, посмотри на начало этого особенного дня.
+
+В конце концов,
+Конец должен быть не у всех хороших времён.</div>
+    </div>
+    <button class="text-window-close" type="button" aria-label="Закрыть">×</button>
+  </dialog>
+  <script src="cloud-lines.txt"></script>
+  <script>
+    const collage = document.querySelector('main');
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (any-pointer: fine)');
+    const textMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const cloudLabels = [...document.querySelectorAll('.cloud-text')];
+    let customLines = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem('new-year-custom-cloud-lines') ?? '[]');
+      if (Array.isArray(saved)) customLines = saved.filter(line => typeof line === 'string' && line.trim());
+    } catch {
+      // The phrases from the text file are still available.
+    }
+    const fileLines = (window.cloudLines ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const cloudLines = [...new Set([...fileLines, ...customLines])];
+    let remainingCloudLines = [];
+
+    function fitCloudLine(label) {
+      const text = label.firstElementChild;
+      text.style.removeProperty('font-size');
+
+      const width = label.clientWidth;
+      const height = label.clientHeight;
+      const fits = () => text.scrollWidth <= width && text.offsetHeight <= height;
+      if (fits()) return;
+
+      let lower = 0;
+      let upper = parseFloat(getComputedStyle(label).fontSize);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const size = (lower + upper) / 2;
+        text.style.fontSize = `${size}px`;
+        if (fits()) lower = size;
+        else upper = size;
+      }
+      text.style.fontSize = `${lower}px`;
+    }
+
+    function pickCloudLine(label) {
+      if (!remainingCloudLines.length) {
+        remainingCloudLines = [...cloudLines];
+        for (let index = remainingCloudLines.length - 1; index > 0; index--) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [remainingCloudLines[index], remainingCloudLines[randomIndex]] =
+            [remainingCloudLines[randomIndex], remainingCloudLines[index]];
+        }
+      }
+
+      const visibleLines = new Set(cloudLabels.map(cloud => cloud.textContent));
+      let nextIndex = remainingCloudLines.findIndex(line => !visibleLines.has(line));
+      if (nextIndex === -1) {
+        nextIndex = remainingCloudLines.findIndex(line => line !== label.textContent);
+      }
+      if (nextIndex === -1) nextIndex = 0;
+      if (!remainingCloudLines.length) return;
+
+      label.firstElementChild.textContent = remainingCloudLines.splice(nextIndex, 1)[0];
+      fitCloudLine(label);
+    }
+
+    function scheduleCloudLine(label) {
+      window.setTimeout(async () => {
+        if (textMotion.matches) {
+          const fade = label.animate([
+            {opacity: 1, transform: 'translateY(0)', filter: 'blur(0)'},
+            {opacity: 0, transform: 'translateY(-.35em)', filter: 'blur(3px)'}
+          ], {duration: 550, easing: 'ease-in-out', fill: 'both'});
+          await fade.finished;
+          pickCloudLine(label);
+          fade.reverse();
+          await fade.finished;
+          fade.cancel();
+        } else {
+          pickCloudLine(label);
+        }
+        scheduleCloudLine(label);
+      }, 4500 + Math.random() * 3000);
+    }
+
+    for (const label of cloudLabels) {
+      pickCloudLine(label);
+      if (cloudLines.length > 1) scheduleCloudLine(label);
+    }
+
+    window.addEventListener('resize', () => cloudLabels.forEach(fitCloudLine));
+
+    const messageButton = document.querySelector('#open-message');
+    const messageWindow = document.querySelector('#message-window');
+
+    messageButton.addEventListener('click', () => {
+      if (messageButton.classList.contains('is-pressed') || messageWindow.open) return;
+      messageButton.classList.add('is-pressed');
+      window.setTimeout(() => {
+        messageButton.classList.remove('is-pressed');
+        messageWindow.showModal();
+      }, 160);
+    });
+
+    messageWindow.querySelector('.text-window-close').addEventListener('click', () => messageWindow.close());
+
+    function resetPosition() {
+      collage.style.removeProperty('--pointer-x');
+      collage.style.removeProperty('--pointer-y');
+    }
+
+    window.addEventListener('pointermove', (event) => {
+      if (!motion.matches || event.pointerType !== 'mouse') return;
+
+      const x = (event.clientX / window.innerWidth * 2 - 1) * 10;
+      const y = (event.clientY / window.innerHeight * 2 - 1) * 10;
+      collage.style.setProperty('--pointer-x', `${x}px`);
+      collage.style.setProperty('--pointer-y', `${y}px`);
+    });
+
+    document.documentElement.addEventListener('pointerleave', resetPosition);
+    window.addEventListener('blur', resetPosition);
+    motion.addEventListener('change', resetPosition);
+  </script>
+</body>
+</html>
